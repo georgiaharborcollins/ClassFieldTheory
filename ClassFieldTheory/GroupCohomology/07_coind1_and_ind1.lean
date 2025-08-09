@@ -1,6 +1,9 @@
-import Mathlib
-import ClassFieldTheory.GroupCohomology._3_inflation
-import ClassFieldTheory.GroupCohomology._5_TrivialCohomology
+import ClassFieldTheory.GroupCohomology.«03_inflation»
+import ClassFieldTheory.GroupCohomology.«05_TrivialCohomology»
+import ClassFieldTheory.Mathlib.Algebra.Algebra.Equiv
+import ClassFieldTheory.Mathlib.FieldTheory.Galois.NormalBasis
+import ClassFieldTheory.Mathlib.LinearAlgebra.Finsupp.Defs
+import ClassFieldTheory.Mathlib.RepresentationTheory.Rep
 
 /-!
 Let `G` be a group. We define two functors:
@@ -14,9 +17,7 @@ with the action of `G` by right-translation. In other words `(g f) x = f (x g)` 
 The space `(ind₁ G).obj A` is `G →₀ A` with the action of `G` by right-translation, i.e.
 `g (single x v) = single (x * g⁻¹) v`.
 
-Both `ind₁` and `coind₁` are defined as special cases of the functors `ind` and `coind` in Matlib.
-
-We prove that `coind₁.obj A` has trivial cohomology and `ind₁.obj X` is has trivial homology.
+Both `ind₁` and `coind₁` are defined as special cases of the functors `ind` and `coind` in Mathlib.
 
 We also define two functors
 
@@ -35,10 +36,8 @@ the constant function on `G` with value `v`.
 We define the canonical epimorphism `ind₁'_π : ind₁'.obj M ⟶ M` which takes a finitely supported
 function to the sum of its values.
 
-We prove that `ind₁'.obj M` is isomorphic to `(ind₁ G).obj M.V`, and therefore has trivial homology.
-Similarly we show that `coind₁'.obj M` is isomorphic to `(coind₁ G).obj M.V` and therefore has
-trivial cohomology. In the case that `G` is a finite group, we show that all four of these
-repressentations have trivial Tate cohomology.
+We prove that `ind₁'.obj M` is isomorphic to `(ind₁ G).obj M.V`.
+Similarly, we show that `coind₁'.obj M` is isomorphic to `(coind₁ G).obj M.V`.
 
 ## Implementation notes
 
@@ -104,7 +103,36 @@ abbrev ind₁ := ind (⊥ : Subgroup G).subtype (trivial R _ V)
 lemma ind₁_apply (g x : G) : (ind₁ R G V) g ∘ₗ Ind₁V.mk R G V x = Ind₁V.mk R G V (x * g⁻¹) := by
   ext; simp
 
+/-- A version of `ind₁` that's actually defined as an action on `G →₀ A`. -/
+def ind₁AsFinsupp : Representation R G (G →₀ V) where
+  toFun g := (mapDomain.linearEquiv _ _ <| .symm <| .mulRight g).toLinearMap
+  map_one' := by simp [Module.End.one_eq_id]
+  map_mul' := by simp [Module.End.mul_eq_comp, -Equiv.mulRight_mul, ← Finsupp.lmapDomain_comp]
+
+/-- A version of `coind₁` that's actually defined as `G → A` with some action. -/
+def coind₁AsPi : Representation R G (G → V) where
+  toFun g := (LinearEquiv.funCongrLeft _ _ <| .mulRight g).toLinearMap
+  map_one' := by simp [Module.End.one_eq_id, Equiv.Perm.one_def]
+  map_mul' := by simp [Module.End.mul_eq_comp, Equiv.Perm.mul_def]
+
 variable {R G V} (ρ : Representation R G V)
+
+@[simp] lemma ind₁AsFinsupp_single (g x : G) (v : V) :
+    ind₁AsFinsupp R G V g (.single x v) = .single (x * g⁻¹) v := by simp [ind₁AsFinsupp]
+
+@[simp] lemma coind₁AsPi_single [DecidableEq G] (g x : G) (v : V) :
+    coind₁AsPi R G V g (Pi.single x v) = Pi.single (x * g⁻¹) v := by
+  ext
+  simp [coind₁AsPi, LinearMap.funLeft, Function.comp_def, Pi.single, Function.update,
+    eq_mul_inv_iff_mul_eq]
+
+@[simp]
+lemma ind₁AsFinsupp_apply (g : G) (f : G →₀ V) (x : G) :
+    ind₁AsFinsupp R G V g f x = f (x * g) := by
+  simp [ind₁AsFinsupp, -toLinearMap_mapDomainLinearEquiv]
+
+@[simp]
+lemma coind₁AsPi_apply (g : G) (f : G → V) (x : G) : coind₁AsPi R G V g f x = f (x * g) := rfl
 
 /--
 Given a representation `ρ` of `G` on `V`, `coind₁' ρ` is the representation of `G`
@@ -340,27 +368,14 @@ variable {R} (M : Rep R G) (A : ModuleCat R)
 abbrev coind₁ : ModuleCat R ⥤ Rep R G :=
   trivialFunctor R (⊥ : Subgroup G) ⋙ coindFunctor R (⊥ : Subgroup G).subtype
 
-/--
-Coinduced representations have trivial cohomology.
--/
-instance coind₁_trivialCohomology (A : ModuleCat R) : ((coind₁ G).obj A).TrivialCohomology :=
-  /-
-  For any subgroup `S` of `G`, the restriction to `S` of `(coind₁ G).obj A` is isomorphic to
-  a direct sum of representations of the form `(coind₁ S).obj A`, one copy for each coset of `S`.
-  It remains to show that `Hⁿ(S,(coind₁ S).obj A) ≅ 0`. By Shapiro's lemma, we have
-  `Hⁿ(S,(coind₁ S).obj A) ≅ Hⁿ(Unit,A) ≅ 0`.
-  -/
-  sorry
-
 variable {G}
 
 def coind₁_quotientToInvariants_iso_aux1 {Q : Type} [Group Q] (φ : G →* Q) :
-    (invariants (MonoidHom.comp ((coind₁ G).obj A).ρ φ.ker.subtype)) ≃ₗ[R]
-    (coindV (⊥ : Subgroup (G ⧸ φ.ker)).subtype
-    ((trivialFunctor R (⊥ : Subgroup (G ⧸ φ.ker))).obj A).ρ) where
+    invariants (((coind₁ G).obj A).ρ.comp φ.ker.subtype) ≃ₗ[R]
+      coindV (⊥ : Subgroup (G ⧸ φ.ker)).subtype (trivial R (⊥ : Subgroup (G ⧸ φ.ker)) A).ρ where
   toFun x := ⟨Quotient.lift x.1.1 (fun a b hab ↦ by
     nth_rw 1 [← x.2 ⟨a⁻¹ * b, QuotientGroup.leftRel_apply.mp hab⟩]
-    simp), by simp [coindV, trivialFunctor]⟩
+    simp), by simp [coindV]⟩
   map_add' x y := by
     ext x
     induction x using QuotientGroup.induction_on
@@ -419,14 +434,6 @@ def coind₁_quotientToInvariants_iso {Q : Type} [Group Q] {φ : G →* Q}
   have h2 : QuotientGroup.mk s' = (QuotientGroup.quotientKerEquivOfSurjective φ surj).symm q' :=
     Classical.choose_spec (QuotientGroup.mk_surjective r')
   simp [← h1, ← h2, ← QuotientGroup.mk_mul]
-
-/--
-The `H`-invariants of `(coind₁ G).obj A` form an representation of `G ⧸ H` with trivial cohomology.
--/
-instance coind₁_quotientToInvariants_trivialCohomology (A : ModuleCat R) {Q : Type} [Group Q]
-    {φ : G →* Q} (surj : Function.Surjective φ) :
-    ((coind₁ G ⋙ quotientToInvariantsFunctor' surj).obj A).TrivialCohomology :=
-  .of_iso (Rep.coind₁_quotientToInvariants_iso A surj)
 
 /--
 The functor which takes a representation `ρ` of `G` on `V` to the
@@ -495,16 +502,6 @@ lemma LinearEquiv.symm_apply {R S M N : Type*} [Semiring R] [Semiring S] [AddCom
   hom_inv_id := by ext; simp
   inv_hom_id := by ext; simp
 
-instance coind₁'_trivialCohomology : (coind₁'.obj M).TrivialCohomology :=
-  .of_iso (coind₁'_obj_iso_coind₁ M)
-
-instance coind₁'_quotientToInvariants_trivialCohomology {Q : Type} [Group Q] {φ : G →* Q}
-    (surj : Function.Surjective φ) : ((coind₁'.obj M) ↑ surj).TrivialCohomology := by
-  have iso := (quotientToInvariantsFunctor' surj).mapIso (coind₁'_obj_iso_coind₁ M)
-  have _ : ((quotientToInvariantsFunctor' surj).obj ((coind₁ G).obj M.V)).TrivialCohomology
-  · exact coind₁_quotientToInvariants_trivialCohomology M.V surj
-  exact .of_iso iso
-
 variable (G)
 
 /--
@@ -513,14 +510,6 @@ where the action of `G` is by left-translation.
 -/
 def ind₁ : ModuleCat R ⥤ Rep R G :=
   trivialFunctor R (⊥ : Subgroup G) ⋙ indFunctor R (⊥ : Subgroup G).subtype
-
-instance ind₁_trivialHomology (A : ModuleCat R) : TrivialHomology ((ind₁ G).obj A) :=
-  /-
-  Let `S` be a subgroup of `G`.
-  The restriction to `S` of `(ind₁ G).obj A` is isomorphic (after choosing coset representatives)
-  to `(ind₁ S).obj (G/S →₀ A)`. By Shapiro's lemma, this has trivial homology.
-  -/
-  sorry
 
 @[simp] lemma ind₁_obj_ρ (A : ModuleCat R) : ((ind₁ G).obj A).ρ = Representation.ind₁ R G A := rfl
 
@@ -567,7 +556,7 @@ def ind₁'_π : ind₁' ⟶ 𝟭 (Rep R G) where
     simp [ind₁', sum_mapRange_index]
     exact (map_finsuppSum x.hom.hom z _).symm
 
-instance : Epi (ind₁'_π.app M) := by
+instance instEpiAppInd₁'_π : Epi (ind₁'_π.app M) := by
   refine (epi_iff_surjective (ind₁'_π.app M)).2 fun m ↦ ⟨single 1 m, ?_⟩
   change Representation.ind₁'_π _ = _
   simp only [Functor.id_obj, ind₁'_π_apply, Module.End.one_apply, sum_single_index]
@@ -578,44 +567,25 @@ def ind₁'_obj_iso_ind₁ : ind₁'.obj M ≅ (ind₁ G).obj M.V :=
   Action.mkIso (LinearEquiv.toModuleIso M.ρ.ind₁'_lequiv) (fun g ↦
     ModuleCat.hom_ext (LinearMap.ext fun x ↦ LinearMap.congr_fun (ind₁'_lequiv_comm M.ρ g) x))
 
-instance ind₁'_trivialHomology : TrivialHomology (ind₁'.obj M) :=
-  let _ := (ind₁_trivialHomology G M.V)
-  .of_iso (ind₁'_obj_iso_ind₁ M)
-
 variable (G) in
 /-- A version of `ind₁` that's actually defined as `G →₀ A` with some action. -/
-@[simps! V] def ind₁AsFinsupp : Rep R G := ind₁'.obj <| (trivialFunctor R G).obj A
+abbrev ind₁AsFinsupp : Rep R G := .of <| Representation.ind₁AsFinsupp R G A
 
 variable (G) in
 /-- A version of `coind₁` that's actually defined as `G → A` with some action. -/
-@[simps! V] def coind₁AsPi : Rep R G := coind₁'.obj <| (trivialFunctor R G).obj A
-
-@[simp]
-lemma ind₁AsFinsupp_ρ (g : G) : (ind₁AsFinsupp G A).ρ g = lmapDomain _ _ (fun x ↦ x * g⁻¹) := by
-  simp [ind₁AsFinsupp, trivialFunctor]
-
--- TODO: Replace with `coind₁AsPi_ρ`. Currently can't be proved first for obscure reasons.
-@[simp]
-lemma coind₁AsPi_ρ_apply (g : G) (f : G → A) (x : G) : (coind₁AsPi G A).ρ g f x = f (x * g) := by
-  simp [coind₁AsPi, coind₁', trivialFunctor]
-
-@[simp]
-lemma coind₁AsPi_ρ (g : G) :
-    (coind₁AsPi G A).ρ g = (LinearEquiv.piCongrLeft R (fun _ ↦ A) <| (Equiv.mulRight g).symm).toLinearMap := by
-  simp only [coind₁AsPi_V]
-  ext f x
-  erw [coind₁AsPi_ρ_apply]
-  simp [LinearEquiv.piCongrLeft]
+abbrev coind₁AsPi : Rep R G := .of <| Representation.coind₁AsPi R G A
 
 /-- `ind₁AsFinsupp` is isomorphic to `ind₁` pointwise. -/
-def ind₁AsFinsuppIso : ind₁AsFinsupp G A ≅ (ind₁ G).obj A := ind₁'_obj_iso_ind₁ _
+def ind₁AsFinsuppIso : ind₁AsFinsupp G A ≅ (ind₁ G).obj A :=
+  Rep.mkIso _ _ (Iso.refl (ModuleCat.of R (G →₀ A))) ≪≫ ind₁'_obj_iso_ind₁ (.trivial _ _ _)
 
 /-- `coind₁AsPi` is isomorphic to `coind₁` pointwise. -/
-def coind₁AsPiIso : coind₁AsPi G A ≅ (coind₁ G).obj (.of R A) := coind₁'_obj_iso_coind₁ _
+def coind₁AsPiIso : coind₁AsPi G A ≅ (coind₁ G).obj (.of R A) :=
+  Rep.mkIso _ _ (Iso.refl (ModuleCat.of R (G → A))) ≪≫ coind₁'_obj_iso_coind₁ (.trivial _ _ _)
 
 section FiniteGroup
 
-variable [DecidableEq G] (A : ModuleCat R)
+variable (A : ModuleCat R)
 set_option linter.unusedSectionVars false
 
 -- Hack:
@@ -652,89 +622,30 @@ lemma ind₁'_iso_coind₁'_app_apply [Finite G] (f : G →₀ M.V) (x : G) :
     (ind₁'_iso_coind₁'.app M).hom f x = f x := by
   rfl
 
-instance ind₁_trivialCohomology [Finite G] : TrivialCohomology ((ind₁ G).obj A) :=
-  .of_iso (ind₁_obj_iso_coind₁_obj A)
-
-instance ind₁'_trivialCohomology [Finite G] : TrivialCohomology (ind₁'.obj M) :=
-  .of_iso (ind₁'_obj_iso_ind₁ M)
-
-instance coind₁_trivialHomology [Finite G] : TrivialHomology ((coind₁ G).obj A) :=
-  .of_iso (ind₁_obj_iso_coind₁_obj A).symm
-
-instance coind₁'_trivialHomology [Finite G] : TrivialHomology (coind₁'.obj M) :=
-  .of_iso (coind₁'_obj_iso_coind₁ M)
-
-instance ind₁_trivialtateCohomology [Finite G] : TrivialtateCohomology ((ind₁ G).obj A) := sorry
-
-instance coind₁_trivialTate [Finite G] : TrivialtateCohomology ((coind₁ G).obj A) :=
-  .of_iso (ind₁_obj_iso_coind₁_obj A).symm
-
-instance coind₁'_trivialTate [Finite G] : TrivialtateCohomology (coind₁'.obj M) :=
-  .of_iso (coind₁'_obj_iso_coind₁ M)
-
-instance ind₁'_trivialTate [Finite G] : TrivialtateCohomology (ind₁'.obj M) :=
-  .of_iso (ind₁'_iso_coind₁'.app M)
-
 end FiniteGroup
 
-namespace AlgEquiv
-variable {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
-
-@[simp] lemma apply_inv_self (e : A ≃ₐ[R] A) (x : A) : e (e⁻¹ x) = x := e.toEquiv.apply_symm_apply _
-@[simp] lemma inv_apply_self (e : A ≃ₐ[R] A) (x : A) : e⁻¹ (e x) = x := e.toEquiv.symm_apply_apply _
-
-end AlgEquiv
-
--- Sorried version of normal basis theorem, see mathlib PR #27390
-namespace IsGalois
-
-open scoped CategoryTheory
-open scoped TensorProduct
-
 variable (K L : Type) [Field K] [Field L] [Algebra K L] [IsGalois K L] [FiniteDimensional K L]
-
-/-- Given a finite Galois extension `L/K`, `normalBasis K L` is a basis of `L` over `K`
-that is an orbit under the Galois group action. -/
-noncomputable def normalBasis : Basis (L ≃ₐ[K] L) K L := sorry
-
-variable {K L}
-
-theorem normalBasis_apply (e : L ≃ₐ[K] L) : normalBasis K L e = e (normalBasis K L 1) := sorry
 
 /-- For a finite Galois extension `L/K`, the isomorphism between `ind₁` of `K`
 and `L` in the category of `(L ≃ₐ[K] L)`-representations. -/
 noncomputable def iso_ind₁ :
-    (Rep.ind₁ (L ≃ₐ[K] L)).obj (.of K K) ≅ Rep.of (AlgEquiv.toLinearMapHom K L) := by
+    (Rep.ind₁ (L ≃ₐ[K] L)).obj (.of K K) ≅ .of (AlgEquiv.toLinearMapHom K L) := by
+  classical
   refine (Rep.ind₁AsFinsuppIso (G := (L ≃ₐ[K] L)) (.of K K)).symm ≪≫
     Action.mkIso (LinearEquiv.toModuleIso
       ((IsGalois.normalBasis K L).reindex (Equiv.inv (L ≃ₐ[K] L))).repr.symm) ?_
   intro x
   ext f
-  simp only [Rep.ind₁AsFinsupp_V, Rep.trivialFunctor_obj_V, LinearEquiv.toModuleIso_hom,
-    Basis.coe_repr_symm, Basis.coe_reindex, Equiv.inv_symm, Equiv.inv_apply, ModuleCat.hom_comp,
-    ModuleCat.hom_ofHom, LinearMap.coe_comp, Function.comp_apply, RingHom.toMonoidHom_eq_coe,
-    RingEquiv.toRingHom_eq_coe, MonoidHom.coe_comp, MonoidHom.coe_coe, RingHom.coe_coe,
-    AlgEquiv.toLinearMapHom_apply]
-  rw [Finsupp.linearCombination_apply, Finsupp.linearCombination_apply, 
-    Finsupp.sum_fintype _ _ (fun i => by exact zero_smul K _),
-    Finsupp.sum_fintype _ _ (fun i => by exact zero_smul K _)]
-  -- For strange reasons, the simp lemma `ind₁AsFinsupp_ρ` doesn't work here, so
-  -- we unfold instead.
-  unfold Rep.ind₁AsFinsupp
-  simp only [Rep.ind₁'_obj, Rep.trivialFunctor_obj_V, RingHom.toMonoidHom_eq_coe,
-    RingEquiv.toRingHom_eq_coe, MonoidHom.coe_comp, MonoidHom.coe_coe, RingHom.coe_coe,
-    Function.comp_apply, Representation.ind₁'_apply, map_sum, map_smul]
-  unfold ModuleCat.endRingEquiv
-  simp only [RingEquiv.symm_mk, RingEquiv.coe_mk, Equiv.coe_fn_mk, ModuleCat.ofHom_comp,
+  simp only [LinearEquiv.toModuleIso_hom,
+    Module.Basis.coe_repr_symm, Module.Basis.coe_reindex, Equiv.inv_symm, Equiv.inv_apply,
     ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.coe_comp, Function.comp_apply,
-    Finsupp.mapRange.linearMap_apply, Finsupp.lmapDomain_apply]
-  apply Fintype.sum_equiv (Equiv.mulRight x)
-  intro y
-  rw [Finsupp.mapDomain_mapRange _ _ _ _ (fun _ _ => rfl), Finsupp.mapRange_apply]
-  simp only [Equiv.coe_mulRight, mul_inv_rev]
-  rw [IsGalois.normalBasis_apply y⁻¹, IsGalois.normalBasis_apply (x⁻¹ * y⁻¹)]
-  simp only [AlgEquiv.mul_apply, AlgEquiv.toLinearMap_apply, AlgEquiv.apply_inv_self]
-  congr 1
-  change Finsupp.mapDomain (Equiv.mulRight x).symm _ _ = _
-  rw [← Finsupp.equivMapDomain_eq_mapDomain, Finsupp.equivMapDomain_apply]
-  simp only [Equiv.mulRight_symm, inv_inv, Equiv.coe_mulRight]
+    RingHom.toMonoidHom_eq_coe, RingEquiv.toRingHom_eq_coe, MonoidHom.coe_comp, MonoidHom.coe_coe,
+    RingHom.coe_coe, AlgEquiv.toLinearMapHom]
+  rw [Finsupp.linearCombination_apply, Finsupp.linearCombination_apply,
+    Finsupp.sum_fintype _ _ fun i ↦ by exact zero_smul K _,
+    Finsupp.sum_fintype _ _ fun i ↦ by exact zero_smul K _]
+  simp only [Function.comp_apply, map_sum, map_smul, ModuleCat.endRingEquiv, RingEquiv.symm_mk,
+    RingEquiv.coe_mk, Equiv.coe_fn_mk, ModuleCat.hom_ofHom]
+  apply Fintype.sum_equiv (.mulRight x)
+  simp [IsGalois.normalBasis_apply _⁻¹, IsGalois.normalBasis_apply (_ * _),
+    Finsupp.single_apply, mul_inv_eq_iff_eq_mul]

@@ -1,7 +1,8 @@
 import Mathlib
-import ClassFieldTheory.GroupCohomology._5_TrivialCohomology
-import ClassFieldTheory.GroupCohomology._11_TrivialityCriterion
-import ClassFieldTheory.GroupCohomology._12_augmentationModule
+import ClassFieldTheory.GroupCohomology.«05_TrivialCohomology»
+import ClassFieldTheory.GroupCohomology.«11_TrivialityCriterion»
+import ClassFieldTheory.GroupCohomology.«12_augmentationModule»
+import ClassFieldTheory.Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
 
 open
   CategoryTheory
@@ -209,7 +210,7 @@ lemma τ_property (g h : G) : (split σ).ρ g (τ σ h) - τ σ (g * h) + τ σ 
     rw [Rep.hom_comm_apply]
     simp [-equalizer_as_kernel]
     erw [Rep.aug.ofSubOfOne_spec, Rep.aug.ofSubOfOne_spec, Rep.aug.ofSubOfOne_spec]
-    simp
+    simp [of_def]
   · simp [leftRegular.of, Finsupp.single_apply, sub_smul]
     have : (cocycle σ) (g, 1) = (M.ρ g) ((cocycle σ) (1, 1)) := by
       simpa [add_comm] using (mem_cocycles₂_iff (cocycle σ)).mp (cocycle σ).2 g 1 1
@@ -328,11 +329,11 @@ lemma TateTheorem_lemma_3 [FiniteClassFormation σ] :
   exact S.L₁'_exact.mono_g_iff.mp (inferInstanceAs (Mono (δ (res_isShortExact σ φ) 1 2 rfl)))
 
 include inj in
-lemma TateTheorem_lemma_4 [FiniteClassFormation σ] [NoZeroSMulDivisors ℕ R] :
+lemma TateTheorem_lemma_4 [FiniteClassFormation σ] [IsAddTorsionFree R] :
     IsZero (H2 (split σ ↓ φ)) := by
   have H : IsZero (H2 (aug R G ↓ φ)) := by
     have := aug.cohomology_aug_succ_iso' R G inj 0
-    refine .of_iso ?_ (asIso ((δ (aug.isShortExactSequence' R G φ) 1 2 rfl))).symm
+    refine .of_iso ?_ (asIso ((δ (aug.aug_isShortExact' R G φ) 1 2 rfl))).symm
     have : Finite H := .of_injective _ inj
     exact groupCohomology.H1_isZero_of_trivial (trivial R H R)
   let S := HomologicalComplex.HomologySequence.snakeInput
@@ -343,7 +344,7 @@ lemma TateTheorem_lemma_4 [FiniteClassFormation σ] [NoZeroSMulDivisors ℕ R] :
 /--
 The splitting module is has trivial cohomology.
 -/
-lemma trivialCohomology [FiniteClassFormation σ] [NoZeroSMulDivisors ℕ R] :
+lemma trivialCohomology [FiniteClassFormation σ] [IsAddTorsionFree R] :
     (split σ).TrivialCohomology := by
   apply trivialCohomology_of_even_of_odd (split σ) 0 0
   · intro H _ φ inj _
@@ -354,7 +355,7 @@ lemma trivialCohomology [FiniteClassFormation σ] [NoZeroSMulDivisors ℕ R] :
     rfl
 
 
-def tateCohomology_iso [FiniteClassFormation σ] [NoZeroSMulDivisors ℕ R] (n : ℤ) :
+def tateCohomology_iso [FiniteClassFormation σ] [IsAddTorsionFree R] (n : ℤ) :
     (tateCohomology n).obj (trivial R G R) ≅ (tateCohomology (n + 2)).obj M := by
   sorry
 

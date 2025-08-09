@@ -31,14 +31,14 @@ cases.
 	\item
 	If $l/k$ is a finite Galois extension of local fields and $G = \Gal(l/k)$ then we
 	may regard the group $l^\times$ as a representation of $G$. This representation
-	satisfies the hypotheses above so we we have an isomorphism:
+	satisfies the hypotheses above so we have an isomorphism:
 	\[
 		\reciprocity :  k^\times / N(l^\times) \cong \Gal(l/k)^{\ab}.
 	\]
 	\item
 	If $l/k$ is a finite Galois extension of number fields and $G = \Gal(l/k)$ then we
 	may regard the idele class group $\Cl_l = \A^\times / l^\times$ as a representation of $G$.
-	This representation satisfies the hypotheses above so we we have an isomorphism:
+	This representation satisfies the hypotheses above so we have an isomorphism:
 	\[
 		\reciprocity : \Cl_k / N(Cl_l) \cong \Gal(l/k)^{\ab} .
 	\]
@@ -117,10 +117,13 @@ $G$-module $M$, and are written $H^n(G,M)$. These are defined in Mathlib as
 \end{example}
 
 \begin{lemma} \label{lem:Hn unit}
+	\lean{Rep.instTrivialCohomologyOfSubsingleton}
+	\leanok
 	If $G$ is the trivial group then for all $n>0$, $H^n(G,M)\cong 0$.
 \end{lemma}
 
 \begin{proof}
+	\leanok
 	Each of the modules $C^n(G,M)$ may be identified with $M$,
 	and the coboundary maps reduce to alternating sums of the form
 	$d^n(m) = \sum_{i=0}^{n+1} (-1)^i m$.
@@ -169,6 +172,7 @@ $G$-module $M$, and are written $H^n(G,M)$. These are defined in Mathlib as
 \begin{definition} \label{def:restriction map}
 	\lean{groupCohomology.rest}
 	\uses{def:inflation restriction functors}
+	\leanok
 	If $S$ is a subgroup of $G$, then we write $H^n(S,M)$ for the
 	cohomology groups of the restricted representation $M \downarrow S$.
 	If $f : G^n \to M$ is an element of $C^n(G,M)$, then we may restrict $f$ to
@@ -187,6 +191,7 @@ $G$-module $M$, and are written $H^n(G,M)$. These are defined in Mathlib as
 		groupCohomology.infl
 	}
 	\uses{def:inflation restriction functors}
+	\leanok
 	If $S$ is a normal subgroup of $G$, then we write $H^n(G/S,M^S)$ for the
 	cohomology groups of the representation $M^S$ of $G/S$.
 	If $f : (G/S)^n \to M^S$ is an element of $C^n(G/S,M^S)$, then we may ``inflate'' $f$ to
@@ -202,6 +207,7 @@ $G$-module $M$, and are written $H^n(G,M)$. These are defined in Mathlib as
 
 
 \begin{lemma} \label{lem:cochainsFunctor exact}
+	\lean{groupCohomology.map_cochainsFunctor_shortExact}
 	\mathlibok
   The functor taking $M$ to $C^\bullet (G,M)$ is exact.
   I.e. if $0 \to A \to B \to C \to 0$ is a short exact sequence in $\Rep(R,G)$.
@@ -284,6 +290,7 @@ As a consequence of this, we have the following (which is in Mathlib):
 \end{lemma}
 
 \begin{proof}
+	\leanok
 	Most of the commuting squares have already been proved if
 	inflation and restriction are defined as morphisms of functors.
 	The remaining two squares are:
@@ -350,6 +357,7 @@ As a consequence of this, we have the following (which is in Mathlib):
 \end{example}
 
 \begin{lemma} \label{lem:homology 1 trivial}
+	\lean{groupHomology.H1AddEquivOfIsTrivial}
 	\uses{def:group homology}
 	\mathlibok
 	\leanok
@@ -533,12 +541,12 @@ may both be regarded as part of a bigger cohomology theory, which is called Tate
 \end{definition}
 
 \begin{lemma}	\label{lem:Tate cohomology is cohomology or homology}
-  \lean{groupCohomology.tateCohomology.isoGroupCohomology,
-    groupCohomology.tateCohomology.isoGroupHomology,
-		groupCohomology.tateCohomology.zeroIso,
-		groupCohomology.tateCohomology.zeroIsoOfIsTrivial,
-		groupCohomology.tateCohomology.negOneIso,
-		groupCohomology.tateCohomology.negOneIsoOfIsTrivial}
+  \lean{groupCohomology.TateCohomology.isoGroupCohomology,
+    groupCohomology.TateCohomology.isoGroupHomology,
+		groupCohomology.TateCohomology.zeroIso,
+		groupCohomology.TateCohomology.zeroIsoOfIsTrivial,
+		groupCohomology.TateCohomology.negOneIso,
+		groupCohomology.TateCohomology.negOneIsoOfIsTrivial}
 	\uses{def:Tate cohomology}
 	\leanok
 	Let $G$ be a finite group and $M$ a representation of $G$.
@@ -585,7 +593,7 @@ may both be regarded as part of a bigger cohomology theory, which is called Tate
 \begin{definition}	\label{def:Tate long exact sequence}
   \lean{groupCohomology.preservesFiniteLimits_tateComplexFunctor,
     groupCohomology.preservesFiniteColimits_tateComplexFunctor,
-		groupCohomology.tateCohomology.δ}
+		groupCohomology.TateCohomology.δ}
 	\uses{def:Tate cohomology,
 		lem:cochainsFunctor exact}
 	\leanok
@@ -618,7 +626,7 @@ may both be regarded as part of a bigger cohomology theory, which is called Tate
 \begin{definition} \label{def:trivial cohomology}
 	\lean{Rep.TrivialCohomology,
 		Rep.TrivialHomology,
-		Rep.TrivialtateCohomology}
+		Rep.TrivialTateCohomology}
 	\uses{def:group homology,
 		def:inflation restriction functors
 	}
@@ -674,6 +682,8 @@ $S$ is a subgroup of $G$, and $\phi : S \to G$ is the inclusion map. This is bec
 following result:
 
 \begin{lemma} [Shapiro's Lemma] \label{lem:Shapiro}
+	\lean{groupCohomology.coindIso,
+		groupHomology.indIso}
 	\mathlibok
 	Let $S$ be a subgroup of $G$. Then there are isomorphisms for all $n \ge 0$:
 	\[
@@ -723,7 +733,7 @@ This case is described again below.
 \end{definition}
 
 \begin{lemma}	\label{lem:coind₁ trivial cohomology}
-	\lean{Rep.coind₁_trivialCohomology}
+	\lean{Rep.trivialCohomology_coind₁}
 	\uses{def:trivial cohomology,
 		def:induced,
 		lem:Shapiro,
@@ -733,6 +743,7 @@ This case is described again below.
 \end{lemma}
 
 \begin{proof}
+	\leanok
 	Let $S$ be a subgroup of $G$ and let $R$ be a set of representatives for the cosets $rS$
 	of $S$ in $G$.
 	There is an isomorphism of $S$-representations
@@ -808,6 +819,7 @@ This case is described again below.
 \end{lemma}
 
 \begin{proof}
+	\leanok
 	Let $f : G \to A$. Then $f$ is in the subspace $\coind_1(G,A)^S$ if $f$ is constant on
 	cosets of $S$, i.e. it descends to a function $G/S \to A$.
 	This gives a linear bijection $\coind_1(G,A)^S \cong \coind_1(G/S,A)$, and it's trivial to check
@@ -815,7 +827,7 @@ This case is described again below.
 \end{proof}
 
 \begin{lemma}	\label{lem:ind₁ trivial homology}
-	\lean{Rep.ind₁_trivialHomology}
+	\lean{Rep.trivialHomology_ind₁}
 	\uses{def:induced,
 		def:trivial cohomology,
 		lem:Shapiro}
@@ -824,6 +836,7 @@ This case is described again below.
 \end{lemma}
 
 \begin{proof}
+	\leanok
 	The restriction of $\ind_1(G,A)$ to a subgroup $S$ is
 	isomorphic to $\ind_1(S, R \to_0 A)$, where $R$ is a set of coset representatives for $S$ in $G$.
 	Hence by 	\ref{lem:Shapiro} we have
@@ -845,18 +858,21 @@ This case is described again below.
 \end{definition}
 
 \begin{lemma}	\label{lem:induced trivial Tate}
-	\lean{Rep.ind₁_trivialCohomology,
-		Rep.coind₁_trivialHomology,
-		Rep.ind₁_trivialtateCohomology}
+	\lean{Rep.trivialTateCohomology_coind₁,
+		Rep.trivialTateCohomology_ind₁}
 	\uses{lem:Tate cohomology is cohomology or homology,
 		def:ind₁ to coind₁,
 		lem:coind₁ trivial cohomology,
 		lem:ind₁ trivial homology}
+	\leanok
+
 	If the group $G$ is finite then $\ind_1(G,A)$ and $\coind_1(G,A)$ have trivial
 	Tate cohomology.
 \end{lemma}
 
 \begin{proof}
+	\leanok
+
 	These representations are isomorphic, so it's
 	sufficient to prove that $\ind_1(G,A)$ has trivial Tate cohomology
 	(this is the more convenient case to prove).
@@ -906,7 +922,7 @@ This case is described again below.
 
 \section{Dimension-shifting}
 
-\subsection{Shifting $\up$}
+\subsection{Shifting \texorpdfstring{$\up$}{up}}
 
 \begin{definition} \label{def:coind₁'}
 	\lean{Representation.coind₁',
@@ -932,12 +948,13 @@ This case is described again below.
 \end{lemma}
 
 \begin{proof}
+	\leanok
 	The map $f \mapsto (x \mapsto x \bullet f(x))$ is an isomorphism
 	from $\coind_1'(M)$ to $\coind_1(G,M)$.
 \end{proof}
 
 \begin{corollary}	\label{cor:coind₁' trivial cohomology}
-	\lean{Rep.coind₁'_trivialCohomology}
+	\lean{Rep.trivialCohomology_coind₁'}
 	\uses{lem:coind₁' iso coind₁,
 		lem:coind₁ trivial cohomology}
 	\leanok
@@ -945,6 +962,7 @@ This case is described again below.
 \end{corollary}
 
 \begin{proof}
+	\leanok
 	This follows directly from Lemmas \ref{lem:coind₁' iso coind₁}
 	and \ref{lem:coind₁ trivial cohomology}.
 	\leanok
@@ -955,11 +973,13 @@ This case is described again below.
 	\uses{lem:coind₁ invariants,
 		lem:coind₁' iso coind₁,
 		def:inflation restriction functors}
+	\leanok
 	Let $S$ be a normal subgroup of $G$. Then $\coind_1'(M)^S$ has trivial cohomology as a
 	representation of $G/S$.
 \end{corollary}
 
 \begin{proof}
+	\leanok
 	We've seen in Lemma \ref{lem:coind₁' iso coind₁} that $\coind_1'(M)$
 	is isomorphic to $\coind_1(M)$.
 	Applying the functor $\Invar$, we obtain an isomorphism between $\coind_1'(M)^S$ and $\coind_1(M)^S$.
@@ -975,6 +995,7 @@ This case is described again below.
 		Rep.dimensionShift.up_shortExact,
 		Rep.dimensionShift.up_shortExact_res}
 	\uses{def:coind₁'}
+	\leanok
 	There is an injective morphism $M \to \coind_1'(M)$ which takes a vector $m \in M$
 	to the constant function on $G$ with value $m$.
 	We define a representation $\up(M)$ to be the cokernel of this map, so that we have a short exact
@@ -1023,6 +1044,7 @@ This case is described again below.
 \end{corollary}
 
 \begin{proof}
+	\leanok
 	We have already shown in Corollary \ref{cor:coind₁' trivial cohomology}
 	that $\coind_1'(M)$ has trivial cohomology, so $H^{r}(S,\coind_1'(M))=0$
 	for all $r>0$. This implies that the connecting maps are isomorphisms.
@@ -1034,7 +1056,7 @@ This case is described again below.
 \end{proof}
 
 
-\subsection{Shifting $\down$}
+\subsection{Shifting \texorpdfstring{$\down$}{down}}
 Let $G$ be a group and $M$ a representation of $G$ over a commutative ring $R$.
 
 \begin{definition} \label{def:ind'}
@@ -1067,6 +1089,7 @@ Let $G$ be a group and $M$ a representation of $G$ over a commutative ring $R$.
 \end{lemma}
 
 \begin{proof}
+	\leanok
 	The data of the isomorphism is contained in the lean file; the isomorphism
 	takes $f : G \to_0 M$ to the finitely supported function
 	\[
@@ -1076,7 +1099,7 @@ Let $G$ be a group and $M$ a representation of $G$ over a commutative ring $R$.
 \end{proof}
 
 \begin{corollary}	\label{cor:ind₁' trivial homology}
-	\lean{Rep.ind₁'_trivialHomology}
+	\lean{Rep.trivialHomology_ind₁'}
 	\uses{lem:ind₁' iso ind₁,
 		lem:ind₁ trivial homology}
 	\leanok
@@ -1091,8 +1114,8 @@ Let $G$ be a group and $M$ a representation of $G$ over a commutative ring $R$.
 
 % \begin{corollary}	\label{cor:ind₁' iso coind₁'}
 % 	\lean{Rep.ind₁'_iso_coind₁',
-% 		Rep.ind₁'_trivialCohomology,
-% 		Rep.coind₁'_trivialHomology}
+% 		Rep.trivialCohomology_ind₁',
+% 		Rep.trivialHomology_coind₁'}
 % 	\uses{lem:ind₁' iso ind₁,
 % 		def:ind₁ to coind₁,
 % 		lem:coind₁' iso coind₁}
@@ -1116,6 +1139,7 @@ Let $G$ be a group and $M$ a representation of $G$ over a commutative ring $R$.
 		Rep.dimensionShift.down_shortExact_res
 	}
 	\uses{def:ind'}
+	\leanok
 	For any representation $M$, there is a surjective morphism $\ind_1'(M) \to M$,
 	which takes a finitely supported function $f : G \to_0 M$ to the sum $\sum_{x \in G} f (x)$.
 	We define $\down(M)$ to be the kernel of this map.
@@ -1160,9 +1184,9 @@ Let $G$ be a group and $M$ a representation of $G$ over a commutative ring $R$.
 % \end{proof}
 
 \begin{lemma} \label{lem:induced' trivial Tate}
-	\lean{Rep.coind₁_trivialTate,
-		Rep.coind₁'_trivialTate,
-		Rep.ind₁'_trivialTate}
+	\lean{Rep.trivialTateCohomology_coind₁,
+		Rep.trivialTateCohomology_coind₁',
+		Rep.trivialTateCohomology_ind₁'}
 	\uses{lem:induced trivial Tate,
 		lem:ind₁' iso ind₁,
 		lem:coind₁' iso coind₁}
@@ -1172,6 +1196,7 @@ Let $G$ be a group and $M$ a representation of $G$ over a commutative ring $R$.
 \end{lemma}
 
 \begin{proof}
+	\leanok
 	This follows from \ref{lem:induced trivial Tate}
 	together with the isomorphisms \ref{def:ind₁ to coind₁},
 	\ref{lem:coind₁' iso coind₁} and \ref{lem:ind₁' iso ind₁}.
@@ -1199,6 +1224,7 @@ Let $G$ be a group and $M$ a representation of $G$ over a commutative ring $R$.
 \end{corollary}
 
 \begin{proof}
+	\leanok
 	These are the connecting homomorphisms from the
 	short exact sequences linking $\up(M)$ and $\down(M)$ to $M$.
 	They are isomorphisms because $\coind_1'(M)$ and $\ind_1'(M)$ have trivial Tate cohomology.
@@ -1253,7 +1279,7 @@ Let $G$ be a group and $M$ a representation of $G$ over a commutative ring $R$.
 	\[
 		\begin{matrix}
 			0 \to C^{-2}_{\Tate}(S,\aug(R,G)) & \to & C^{-2}_{\Tate}(S,RG) & \to &C^{-2}_{\Tate}(S,R) \to 0\\
-			\downarrow & &\downarrow & &\downarrow
+			\downarrow & &\downarrow & &\downarrow \\
 			0 \to C^{-1}_{\Tate}(S,\aug(R,G)) & \to & C^{-1}_{\Tate}(S,RG) & \to &C^{-1}_{\Tate}(S,R) \to 0
 		\end{matrix}
 	\]
@@ -1344,7 +1370,9 @@ goes in the other direction, i.e. $\cor : H^\bullet (S,-)$ to $H^\bullet(G,-)$.
 We define this now, and point out some easy consequences of the definition.
 
 \begin{definition} \label{def:corestriction}
+	\lean{groupCohomology.cores₀}
 	\uses{cor:up iso}
+
 	Let $S$ be a subgroup of finite index in $G$ and let $\{r_i\}$
 	be a set of representatives for the cosets $r_i S$.
 	For any representation $M$ of $G$ there is a linear map $N_{G/S} : M^S \to M^G$
@@ -1492,13 +1520,16 @@ This is given by
 	\map_2(\single(x,m)) = \single(x,m) - \single(\gen \cdot x, m).
 \]
 \begin{lemma} \label{lem:map2 image}
+	\lean{Representation.map₂_range}
 	\uses{def:ind'}
+	\leanok
 	The image of $\map_2 : \ind_1'(M) \to \ind_1'(M)$ is precisely the set of functions $G \to_0 M$
 	which sum to zero. This is the kernel of the map $\ind_1'(M) \to M$,
 	which we are calling $\down(M)$.
 \end{lemma}
 
 \begin{proof}
+	\leanok
 	It's clear that the values of $\map_2(f)$ sum to $0$, so the image of $\map_2$ is contained in
 	the kernel.
 	Conversely suppose $h : G \to_0 M$ satisifies $\sum_{i=0}^{n-1} h(\gen^i) = 0$.
@@ -1570,16 +1601,46 @@ very precisely here:
 
 \begin{lemma} \label{lem:H2 cyclic Z}
 	\uses{cor:periodic cohomology}
-	Let $G$ be a finite cyclic group of order $n$ generated by an element $\gen$.
+	\lean{groupCohomology.evenTrivialInt, groupCohomology.isZero_odd_trivial_of_isAddTorsionFree}
+	\leanok
+
+	Let $G$ be a finite cyclic group of order $n$.
 	Then $H^1(G,\Z) \cong 0$ and $H^2(G,\Z) \cong \Z/n\Z$.
-	Explicitely, the isomorphism $\inv_\Z : H^2(G,\Z) \cong \Z/n\Z$ is given by the map
-	(for a 2-cocycle $\sigma$)
-	\[
-		\inv_\Z (\sigma) = \sum_{i=0}^{n-1} \sigma(\gen^i,\gen).
-	\]
+\end{lemma}
+\begin{proof}
+	\leanok
+
+	Since the module $\Z$ is trivial, we have $H^1(G,\Z)\cong \Hom(G,\Z) \cong 0$.
+
+	It follows from \ref{lem:Tate cohomology is cohomology or homology}
+	that $H^0_{\Tate}(G,\Z) \cong \Z /n\Z$.
+	Hence by periodicity there is an isomorphism $H^2(G,\Z) \cong \Z/ n\Z$.
+\end{proof}
+
+
+\begin{definition} \label{def:local inv}
+	\lean{localInv}
+	\leanok
+
+	Let $G$ be a finite cyclic group of order $n$ generated by an element $\gen$.
+	Then the map
+	\begin{align*}
+		\inv_G : H^2(G,\Z) & \to \Z/n\Z \\
+		\sigma & \mapsto \sum_{i=0}^{n-1} \sigma(\gen^i,\gen)
+	\end{align*}
+	is called the \emph{local invariant} of $G$.
+\end{definition}
+
+
+\begin{lemma} \label{lem:local inv iso}
+	\lean{carry, carryCocycle, localInv, localInvIso, localInv_symm_apply}
+	\leanok
+
+	Let $G$ be a finite cyclic group of order $n$ generated by an element $\gen$.
+	The local invariant $\inv_G : H^2(G,\Z) \to \Z/n\Z$ is an isomorphism.
 	The pre-image of $1 \in \Z/n\Z$ is the cohomology class of the cocycle
 	\[
-		\sigma_1 (\gen^i, \gen^j) = \begin{cases}
+		\sigma_G (\gen^i, \gen^j) = \begin{cases}
 			1 & i+j \ge n \\
 			0 & i+j < n,
 		\end{cases}
@@ -1588,17 +1649,25 @@ very precisely here:
 \end{lemma}
 
 \begin{proof}
+	\uses{lem:H2 cyclic Z}
+	\leanok
+
 	It is easy to check that the formula for $\inv_\Z$ defines a homomorphism
 	$H^2(G,\Z) \to \Z / n \Z$ (i.e. the coboundaries are in the kernel).
-	Furthermore we can check that $\sigma_1$ is a 2-cocycle
-	and is a preimage of $1 \in \Z/n\Z$.
-	It follows that the map $\inv_\Z : H^2(G,\Z) \to \Z/n\Z$ is surjective.
 
-	Since the module $\Z$ is trivial, we have $H^1(G,\Z)\cong \Hom(G,\Z) \cong 0$.
-	It follows from \ref{lem:Tate cohomology is cohomology or homology}
-	that $H^0_{\Tate}(G,\Z) \cong \Z /n\Z$.
-	Hence by periodicity there is an isomorphism $H^2(G,\Z) \cong \Z/ n\Z$.
-	It follows that $\inv_\Z$ is an isomorphism.
+	$\sigma_G$ is a 2-cocycle since one can write $\sigma_G(\gen^i, \gen^j)$ as
+	$\tilde i + \tilde j - \tilde(i + j)$ for $\tilde : \Z/n\Z \to \Z$ a section
+
+	It follows from the definitions that all the terms in the sum defining the local invariant are
+	zero apart from the term $i=n-1$, so we have
+	\[
+		\inv_G(\sigma_G)
+		= \sigma_G(\gen^{n-1}, \gen))
+		= 1.
+	\]
+
+	It follows that $\inv_G : H^2(G,\Z) \to \Z/n\Z$ is surjective.
+	By \ref{lem:H2 cyclic Z}, $|H^2(G,\Z)| = |\Z/n\Z|$, therefore $\inv_G$ is in fact an isomorphism.
 \end{proof}
 
 

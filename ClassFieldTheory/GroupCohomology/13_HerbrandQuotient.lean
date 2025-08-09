@@ -1,10 +1,10 @@
 import Mathlib
-import ClassFieldTheory.GroupCohomology._9_CyclicGroup
-import ClassFieldTheory.GroupCohomology._4_TateCohomology_def
+import ClassFieldTheory.GroupCohomology.«09_CyclicGroup»
+import ClassFieldTheory.GroupCohomology.«04_TateCohomology_def»
 
 noncomputable section
 
-variable {R G : Type} [CommRing R] [Group G] [Finite G] [DecidableEq G] [IsCyclic G]
+variable {R G : Type} [CommRing R] [Group G] [Fintype G] [DecidableEq G] [IsCyclic G]
 variable {A : Type} [AddCommGroup A] [Module R A] (ρ : Representation R G A)
 
 open CategoryTheory

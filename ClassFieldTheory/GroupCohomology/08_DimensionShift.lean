@@ -1,6 +1,7 @@
-import Mathlib
-import ClassFieldTheory.GroupCohomology._4_TateCohomology_def
-import ClassFieldTheory.GroupCohomology._7_coind1_and_ind1
+import ClassFieldTheory.GroupCohomology.IndCoind.TrivialCohomology
+import ClassFieldTheory.GroupCohomology.«04_TateCohomology_def»
+import ClassFieldTheory.GroupCohomology.«07_coind1_and_ind1»
+import ClassFieldTheory.Mathlib.RepresentationTheory.Rep
 
 /-!
 We define functors `up` and `down` from `Rep R G` to itself.
@@ -170,23 +171,23 @@ def up_δiso_natTrans (n : ℕ) : up ⋙ functor R G (n + 1) ≅ functor R G (n 
        _ = _ := rfl
 
 /--
-The connecting homomorphism from `H^{n+1}(G,up M)` to `H^{n+2}(G,M)` is
+If S ⊆ G then the connecting homomorphism from `H^{0}(S,(up_G M)↓S)` to `H^{1}(S,M↓S)` is
 an epimorphism (i.e. surjective).
 -/
 instance up_δ_zero_epi_res {S : Type} [Group S] [DecidableEq S] {φ : S →* G}
     (inj : Function.Injective φ) : Epi (δ (up_shortExact_res M φ) 0 1 rfl) := by
   refine epi_δ_of_isZero (up_shortExact_res M φ) 0 ?_
-  simpa only [ShortComplex.map_X₂, upShortComplex_obj_X₂, zero_add] using TrivialCohomology.isZero φ inj
+  simpa only [ShortComplex.map_X₂, upShortComplex_obj_X₂, zero_add] using isZero_of_injective _ φ _ (by omega) inj
 
 /--
-The connecting homomorphism from `H^{n+1}(G,up M)` to `H^{n+2}(G,M)` is an
-isomorphism.
+If `S ⊆ G` and `M` is a `G`-module then the connecting homomorphism
+from `H^{n+1}(S,(up_G M)↓S)` to `H^{n+2}(S,M↓S)` is an isomorphism.
 -/
 instance up_δ_isIso_res {S : Type} [Group S] [DecidableEq S] {φ : S →* G}
     (inj : Function.Injective φ) (n : ℕ) :
     IsIso (δ (up_shortExact_res M φ) (n + 1) (n + 2) rfl) := by
   refine isIso_δ_of_isZero (up_shortExact_res M φ) (n + 1) ?_ ?_
-  all_goals simpa only [ShortComplex.map_X₂, upShortComplex_obj_X₂] using TrivialCohomology.isZero φ inj
+  all_goals simpa only [ShortComplex.map_X₂, upShortComplex_obj_X₂] using isZero_of_injective _ φ _ (by omega) inj
 
 def up_δiso_res {S : Type} [Group S] [DecidableEq S] {φ : S →* G}
     (inj : Function.Injective φ) (n : ℕ) :
@@ -259,7 +260,7 @@ lemma down_shortExact_res {H : Type} [Group H] (φ : H →* G) :
   rw [res_respectsShortExact]
   exact down_shortExact M
 
-variable [Finite G]
+variable [Fintype G]
 
 /--
 The connecting homomorphism `H⁰(G,down.obj M) ⟶ H¹(G, M)` is an epimorphism if `G` is finite.
@@ -275,7 +276,7 @@ The connecting homomorphism `H⁰(H,down.obj M ↓ H) ⟶ H¹(H, M ↓ H)` is an
 instance down_δ_zero_res_epi {S : Type} [Group S] [DecidableEq S] {φ : S →* G}
     (inj : Function.Injective φ) : Epi (δ (down_shortExact_res M φ) 0 1 rfl) := by
   refine epi_δ_of_isZero (down_shortExact_res M φ) 0 ?_
-  simpa only [ShortComplex.map_X₂, zero_add] using TrivialCohomology.isZero φ inj
+  simpa only [ShortComplex.map_X₂, zero_add] using isZero_of_injective _ φ _ (by omega) inj
 
 /--
 The connecting homomorphism `Hⁿ⁺¹(G,down.obj M) ⟶ Hⁿ⁺²(G, M)` is an isomorphism
@@ -324,7 +325,7 @@ def down_δiso_natTrans (n : ℕ) : functor R G (n + 1) ≅ down ⋙ functor R G
 instance down_δ_res_isIso (n : ℕ) {H : Type} [Group H] [DecidableEq H] {φ : H →* G}
     (inj : Function.Injective φ) : IsIso (δ (down_shortExact_res M φ) (n + 1) (n + 2) rfl) := by
   refine isIso_δ_of_isZero (down_shortExact_res M φ) (n + 1) ?_ ?_
-  all_goals simpa only [ShortComplex.map_X₂] using TrivialCohomology.isZero φ inj
+  all_goals simpa only [ShortComplex.map_X₂] using isZero_of_injective _ φ _ (by omega) inj
 
 def down_δiso_res {H : Type} [Group H] [DecidableEq H] {φ : H →* G}
     (inj : Function.Injective φ) (n : ℕ) :
@@ -338,42 +339,42 @@ end Rep
 
 namespace groupCohomology
 
-variable [Finite G]
+variable [Fintype G]
 open Rep
   dimensionShift
 
 /--
-An explicit version of `isZero_of_trivialtateCohomology`
+An explicit version of `isZero_of_trivialTateCohomology`
 -/
-private lemma isZero_of_trivialtateCohomology' [DecidableEq G] (M : Rep R G)
-    [M.TrivialtateCohomology] (n : ℤ) : IsZero ((tateComplexFunctor.obj M).homology n) :=
-  TrivialtateCohomology.isZero (.id G) Function.injective_id
+private lemma isZero_of_trivialTateCohomology' (M : Rep R G)
+    [M.TrivialTateCohomology] (n : ℤ) : IsZero ((tateComplexFunctor.obj M).homology n) :=
+  TrivialTateCohomology.of_injective (.id G) _ Function.injective_id
 
-instance instIsIso_up_shortExact (M : Rep R G) [DecidableEq G] (n : ℤ) :
-    IsIso (tateCohomology.δ (up_shortExact M) n) := by
-  have _ : TrivialtateCohomology (coind₁'.obj M) := inferInstance
+instance instIsIso_up_shortExact (M : Rep R G) (n : ℤ) :
+    IsIso (TateCohomology.δ (up_shortExact M) n) := by
+  have _ : TrivialTateCohomology (coind₁'.obj M) := inferInstance
   refine ShortComplex.ShortExact.isIso_δ
-    (tateCohomology.map_tateComplexFunctor_shortExact (up_shortExact M))
-    n (n + 1) (by rfl) (by simp;exact isZero_of_trivialtateCohomology' (coind₁'.obj M) n)
-    (by simp;exact isZero_of_trivialtateCohomology' (coind₁'.obj M) (n + 1))
+    (TateCohomology.map_tateComplexFunctor_shortExact (up_shortExact M))
+    n (n + 1) (by rfl) (by simp;exact isZero_of_trivialTateCohomology' (coind₁'.obj M) n)
+    (by simp;exact isZero_of_trivialTateCohomology' (coind₁'.obj M) (n + 1))
 
-instance instIsIso_down_shortExact (M : Rep R G) [DecidableEq G] (n : ℤ) :
-    IsIso (tateCohomology.δ (down_shortExact M) n) := by
-  have _ : TrivialtateCohomology (ind₁'.obj M) := inferInstance
+instance instIsIso_down_shortExact (M : Rep R G) (n : ℤ) :
+    IsIso (TateCohomology.δ (down_shortExact M) n) := by
+  have _ : TrivialTateCohomology (ind₁'.obj M) := inferInstance
   refine ShortComplex.ShortExact.isIso_δ
-    (tateCohomology.map_tateComplexFunctor_shortExact (down_shortExact M))
-    n (n + 1) (by rfl) (by simp;exact isZero_of_trivialtateCohomology' (ind₁'.obj M) n)
-    (by simp;exact isZero_of_trivialtateCohomology' (ind₁'.obj M) (n + 1))
+    (TateCohomology.map_tateComplexFunctor_shortExact (down_shortExact M))
+    n (n + 1) (by rfl) (by simp;exact isZero_of_trivialTateCohomology' (ind₁'.obj M) n)
+    (by simp;exact isZero_of_trivialTateCohomology' (ind₁'.obj M) (n + 1))
 
-def upδiso_Tate (n : ℤ) [DecidableEq G] (M : Rep R G) :
+def upδiso_Tate (n : ℤ) (M : Rep R G) :
     (tateCohomology n).obj (up.obj M) ≅ (tateCohomology (n + 1)).obj M :=
 
   have := instIsIso_up_shortExact M n
-  asIso (tateCohomology.δ (up_shortExact M) n)
+  asIso (TateCohomology.δ (up_shortExact M) n)
 
-def downδiso_Tate (n : ℤ) [DecidableEq G] (M : Rep R G) :
+def downδiso_Tate (n : ℤ) (M : Rep R G) :
     (tateCohomology n).obj M ≅ (tateCohomology (n + 1)).obj (down.obj M) :=
-  asIso (tateCohomology.δ (down_shortExact M) n)
+  asIso (TateCohomology.δ (down_shortExact M) n)
 
 end groupCohomology
 
