@@ -40,8 +40,7 @@ namespace groupCohomology
 
 #check Representation
 
---the following aux lemma does not need [S.FiniteIndex].
-
+omit[S.FiniteIndex]
 lemma cores_aux₁ {V : Type} [AddCommMonoid V] [Module R V] (ρ : Representation R G V)
     (v : V) (hv : ∀ s ∈ S, (ρ s) v = v)
     (g₁ g₂ : G) (h : (QuotientGroup.mk g₁ : G ⧸ S) = QuotientGroup.mk g₂) :
@@ -76,17 +75,65 @@ lemma cores_aux₂ {X : Type} [Fintype X][Nonempty X]
     have hφ : Function.Bijective φ := by
       refine Function.Bijective.comp ?_ hs₁
       have inv_bij : Function.Bijective (Function.invFun (sbar S s₂)) := by
-        have inv_inj : Function.Injective (Function.invFun (sbar S s₂)) := by sorry
-        have inv_surj : Function.Surjective (Function.invFun (sbar S s₂)) := by sorry
+        have inv_inj : Function.Injective (Function.invFun (sbar S s₂)) := by
+          rw [@Function.injective_iff_hasLeftInverse]
+          use (sbar S s₂)
+          refine Function.RightInverse.leftInverse ?_
+          refine Function.rightInverse_invFun ?_
+          exact Function.Bijective.surjective hs₂
+        have inv_surj : Function.Surjective (Function.invFun (sbar S s₂)) := by
+          rw [@Function.surjective_iff_hasRightInverse]
+          use (sbar S s₂)
+          refine Function.LeftInverse.rightInverse ?_
+          refine Function.leftInverse_invFun ?_
+          exact Function.Bijective.injective hs₂
         exact ⟨inv_inj, inv_surj⟩
       exact inv_bij
-    have : ∀ (x : X), (ρ (s₁ x)) v = (ρ (s₂ x)) v := by sorry
-    --apply Finset.sum_congr
-    sorry
+    have hv' : ∀ (x : X), (ρ (s₁ x)) v = (ρ (s₂ (φ x))) v := by
+      intro y
+      have hy : (QuotientGroup.mk (s₁ y) : G ⧸ S) = (QuotientGroup.mk (s₂ (φ y)) : G ⧸ S) := by
+        dsimp only [φ, sbar]
+        have h_inv : ∀ (gbar : G ⧸ S), (sbar S s₂) (Function.invFun (sbar S s₂) gbar) = gbar := by
+         apply Function.rightInverse_invFun
+         exact Function.Bijective.surjective hs₂
+        have h_inv_y : (sbar S s₂) (φ y) = (sbar S s₁) y := by
+          unfold φ
+          simp only [Function.comp_apply]
+          exact h_inv (sbar S s₁ y)
+        exact id (Eq.symm h_inv_y)
+      apply cores_aux₁ _ _ _ (s₁ y) (s₂ (φ y)) hy
+      exact hv
+    have : ∀ x ∈ Finset.univ, (ρ (s₁ x)) v = (ρ (s₂ (φ x))) v := by exact fun x a ↦ hv' x
+    exact Function.Bijective.finset_sum φ hφ (fun x ↦ (ρ (s₁ x)) v) (fun x ↦ (ρ (s₂ x)) v) hv'
 
 def cores₀_obj {V : Type} [AddCommMonoid V] [Module R V] (ρ : Representation R G V) :
     Representation.invariants (MonoidHom.comp ρ S.subtype) →ₗ[R] ρ.invariants where
-  toFun x := ⟨∑ i : G ⧸ S, ρ i.out x.1, sorry⟩
+  toFun x := ⟨∑ i : G ⧸ S, ρ i.out x.1, by
+    have hv : ∀ s ∈ S, (ρ s) x.1 = x.1 := by exact fun s _ ↦ x.2 ⟨s, ‹_›⟩
+    simp only [Representation.mem_invariants, map_sum]
+    intros g
+    let s₁ := (fun x ↦ Quotient.out x : G ⧸ S → G)
+    let s₂ := (fun x ↦ (g * Quotient.out x) : G ⧸ S → G)
+    let s₃ := (fun x ↦ (g⁻¹ * Quotient.out x) : G ⧸ S → G)
+    have hs₁ : Function.Bijective (fun x ↦ QuotientGroup.mk (s₁ x) : G ⧸ S → G ⧸ S) := by
+      refine Finite.surjective_iff_bijective.mp ?_
+      intro x
+      unfold s₁
+      simp only [Quotient.out_eq, exists_eq]
+    have hs₂ : Function.Bijective (fun x ↦ QuotientGroup.mk (s₂ x) : G ⧸ S → G ⧸ S) := by
+      --If S was normal, can just do:
+      -- refine Finite.surjective_iff_bijective.mp ?_
+      -- intro x
+      -- unfold s₂
+      -- simp only
+      -- use ↑(g⁻¹ * Quotient.out x)
+      --simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv, Quotient.out_eq, mul_inv_cancel_left]
+      sorry
+    have := cores_aux₂ s₂ hs₂ s₁ hs₁ ρ x.1 hv
+    unfold s₁ at this
+    unfold s₂ at this
+    simp only [ρ.map_mul] at this
+    exact this ⟩
   map_add' := by simp [Finset.sum_add_distrib]
   map_smul' := by simp [Finset.smul_sum]
 
