@@ -30,7 +30,7 @@ open
   Limits
 
 variable {R : Type} [CommRing R]
-variable {G : Type} [Group G] {S : Subgroup G} [S.FiniteIndex]
+variable {G : Type} [Group G] {S : Subgroup G}[S.FiniteIndex]
 
 attribute [local instance] Subgroup.fintypeQuotientOfFiniteIndex
 
@@ -39,6 +39,50 @@ namespace groupCohomology
 #check ModuleCat.moduleCategory
 
 #check Representation
+
+--the following aux lemma does not need [S.FiniteIndex].
+
+lemma cores_aux₁ {V : Type} [AddCommMonoid V] [Module R V] (ρ : Representation R G V)
+    (v : V) (hv : ∀ s ∈ S, (ρ s) v = v)
+    (g₁ g₂ : G) (h : (QuotientGroup.mk g₁ : G ⧸ S) = QuotientGroup.mk g₂) :
+    ρ g₁ v = ρ g₂ v := by
+    rw [QuotientGroup.eq] at h
+    let s:= g₁⁻¹ * g₂
+    have h₁ : g₂ = g₁ * s := by
+      unfold s
+      rw[← mul_assoc]
+      have : g₁ * g₁⁻¹ = 1 := by exact mul_inv_cancel g₁
+      rw[this, one_mul]
+    have h₂ : ρ g₂ = ρ g₁ * ρ s := by rw[h₁, ← MonoidHom.map_mul]
+    have h₃ : ((ρ g₁) * (ρ s)) v = ρ g₁ v := by
+      refine Eq.symm (LinearMap.congr_arg ?_)
+      symm
+      exact hv s h
+    have h₄ : (ρ g₂) v = (ρ g₁ * ρ s) v := by exact congrFun (congrArg DFunLike.coe h₂) v
+    rw[h₄, h₃]
+
+def sbar {X : Type} [Fintype X] (S: Subgroup G) (s : X → G) : X → G ⧸ S :=
+  (QuotientGroup.mk) ∘ s
+
+lemma cores_aux₂ {X : Type} [Fintype X][Nonempty X]
+    (s₁ : X → G) (hs₁ : Function.Bijective (fun x ↦ QuotientGroup.mk (s₁ x) : X → G ⧸ S))
+    (s₂ : X → G) (hs₂ : Function.Bijective (fun x ↦ QuotientGroup.mk (s₂ x) : X → G ⧸ S))
+    {V : Type} [AddCommMonoid V] [Module R V] (ρ : Representation R G V)
+    (v : V) (hv : ∀ s ∈ S, (ρ s) v = v) :
+    ∑ x : X, ρ (s₁ x) v = ∑ x : X, ρ (s₂ x) v := by
+    have h₁ : Function.Bijective (sbar S s₁) := by exact hs₁
+    have h₂ : Function.Bijective (sbar S s₂) := by exact hs₂
+    let φ := (Function.invFun (sbar S s₂)) ∘ (sbar S s₁)
+    have hφ : Function.Bijective φ := by
+      refine Function.Bijective.comp ?_ hs₁
+      have inv_bij : Function.Bijective (Function.invFun (sbar S s₂)) := by
+        have inv_inj : Function.Injective (Function.invFun (sbar S s₂)) := by sorry
+        have inv_surj : Function.Surjective (Function.invFun (sbar S s₂)) := by sorry
+        exact ⟨inv_inj, inv_surj⟩
+      exact inv_bij
+    have : ∀ (x : X), (ρ (s₁ x)) v = (ρ (s₂ x)) v := by sorry
+    --apply Finset.sum_congr
+    sorry
 
 def cores₀_obj {V : Type} [AddCommMonoid V] [Module R V] (ρ : Representation R G V) :
     Representation.invariants (MonoidHom.comp ρ S.subtype) →ₗ[R] ρ.invariants where
