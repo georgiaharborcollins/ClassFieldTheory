@@ -58,7 +58,7 @@ lemma cores_aux₂ {X : Type} [Fintype X]
     {V : Type} [AddCommMonoid V] [Module R V] (ρ : Representation R G V)
     (v : V) (hv : ∀ s ∈ S, (ρ s) v = v) :
     ∑ x : X, ρ (s₁ x) v = ∑ x : X, ρ (s₂ x) v := by
-  sorry
+
 
 /-- The H^0 corestriction map for S ⊆ G a finite index subgroup, as an `R`-linear
 map on invariants. -/
